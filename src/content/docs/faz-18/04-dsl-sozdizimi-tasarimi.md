@@ -161,7 +161,15 @@ Makinenin ve durumların ayrıştırıcısı:
 
 ```c
 /* ---- makine ---- */
+static int sinir_asildi(int n, int en_cok, const char *ne) {   /* sabit boyutlu tablolar: tasmadan once dur */
+    if (n < en_cok) return 0;
+    tani(s.k, "hata", "en fazla %d %s desteklenir", en_cok, ne);
+    kurtariliyor = 1;                                 /* ayristirmayi burada birak: kalan girdi okunmaz, */
+    s.tur = S_SON;                                    /* zincirleme hata da basilmaz */
+    return 1;
+}
 static void durum_oku(Makine *m, int baslangic, int son) {
+    if (sinir_asildi(m->ndurum, 64, "durum")) return;
     Durum *d = &m->durum[m->ndurum];
     memset(d, 0, sizeof *d);
     d->k = s.k;
@@ -173,6 +181,7 @@ static void durum_oku(Makine *m, int baslangic, int son) {
     while (!isaret('}') && s.tur != S_SON) {
         if (kelime("giris")) { al(); d->giris = blok(); continue; }
         if (kelime("cikis")) { al(); d->cikis = blok(); continue; }
+        if (sinir_asildi(d->ng, 64, "gecis (durum basina)")) return;
         Gecis *g = &d->g[d->ng];
         memset(g, 0, sizeof *g);
         g->k = s.k;
@@ -189,6 +198,7 @@ static void durum_oku(Makine *m, int baslangic, int son) {
 }
 
 static void makine_oku(Dosya *dz) {
+    if (sinir_asildi(dz->nmakine, 8, "makine")) return;
     Makine *m = &dz->makine[dz->nmakine++];
     memset(m, 0, sizeof *m);
     m->k = s.k;
@@ -199,12 +209,13 @@ static void makine_oku(Dosya *dz) {
         if (kelime("olay")) {
             do {
                 al();
+                if (sinir_asildi(m->nolay, 64, "olay")) return;
                 Olay *o = &m->olay[m->nolay++];
                 memset(o, 0, sizeof *o);
                 o->k = s.k; o->mesaj = -1;
                 o->ad = ad_bekle("olay");
                 if (isaret('(')) {
-                    do { al(); o->param[o->nparam++] = ad_bekle("parametre"); } while (isaret(','));
+                    do { al(); if (sinir_asildi(o->nparam, 16, "parametre")) return; o->param[o->nparam++] = ad_bekle("parametre"); } while (isaret(','));
                     bekle(')', "')'");
                 }
             } while (isaret(','));
@@ -212,6 +223,7 @@ static void makine_oku(Dosya *dz) {
         } else if (kelime("degisken")) {
             do {
                 al();
+                if (sinir_asildi(m->ndeg, 32, "degisken")) return;
                 Degisken *v = &m->deg[m->ndeg++];
                 v->k = s.k;
                 v->ad = ad_bekle("degisken");
@@ -518,6 +530,7 @@ static int ad_bul(char **adlar, int n, const char *ad) { for (int i = 0; i < n; 
 
 static void makine_denetle(Makine *m, Dosya *d) {
     char *dad[64], *oad[64];
+    c_adi_denetle(m->ad, m->k, "makine");
     for (int i = 0; i < m->ndurum; i++) {
         dad[i] = m->durum[i].ad;
         if (ad_bul(dad, i, dad[i]) >= 0) tani(m->durum[i].k, "hata", "'%s' durumu iki kez tanimlandi", dad[i]);

@@ -226,7 +226,7 @@ Bir DSL iki şekilde çalıştırılabilir:
 - **Yorumlamak:** DSL programı veri olarak okunur, her çalıştırmada bir yorumlayıcı onu adım adım işler. printf, `regcomp`/`regexec`, SQL veritabanları (sorgu planını bir "sanal makinede" çalıştırıyorlar; SQLite'ın VDBE'si Faz 15'teki bytecode VM'in akrabası), awk.
 - **Derlemek (kod üretmek):** DSL programı bir kez okunur, ondan genel amaçlı bir dilde kod üretilir, o kod derlenir. flex ve bison (Ders 15.12), re2c, protokol tanımlarından kod üreten araçlar (Protocol Buffers'ın `protoc`'u), GPU sürücülerinin shader derleyicileri.
 
-Ders 18.6'da aynı DSL için ikisini de yazıp ölçeceğiz; Ders 18.12'de düzenli ifadelerden üretilen C kodunun `regexec`'ten 10–40 kat hızlı olduğunu göreceğiz. Ama derlemenin bedeli bir kurulum adımı: DSL değişince kod yeniden üretilmeli ve derlenmeli.
+Ders 18.6'da aynı DSL için ikisini de yazıp ölçeceğiz; Ders 18.12'de düzenli ifadelerden üretilen C kodunun `regexec`'ten 10–45 kat hızlı olduğunu göreceğiz. Ama derlemenin bedeli bir kurulum adımı: DSL değişince kod yeniden üretilmeli ve derlenmeli.
 
 ## 4. Ne zaman DSL yazmaya değer?
 
